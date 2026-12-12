@@ -1,0 +1,24 @@
+{% extends "accounts/base.html" %}
+{% block content %}
+<div class="container" style="max-width:850px;margin:36px auto;padding:20px">
+  <h1>Laboratoire SQL injection</h1>
+  <p>Base de démonstration isolée : uniquement trois faux comptes. Aucun compte réel ni la base PostgreSQL de l'application ne sont utilisés.</p>
+  <form method="get">
+    <label for="q">Recherche d'utilisateur</label>
+    <input id="q" name="q" value="{{ term }}" placeholder="alice">
+    <button type="submit">Rechercher</button>
+  </form>
+  {% if executed_query %}
+    <h2>Requête SQL exécutée</h2>
+    <pre style="white-space:pre-wrap;overflow-wrap:anywhere">{{ executed_query }}</pre>
+  {% endif %}
+  {% if error %}<p role="alert">Erreur SQL : {{ error }}</p>{% endif %}
+  {% if rows %}
+    <h2>Résultats</h2>
+    <table><thead><tr><th>ID</th><th>Utilisateur</th><th>Rôle</th></tr></thead>
+    <tbody>{% for row in rows %}<tr><td>{{ row.0 }}</td><td>{{ row.1 }}</td><td>{{ row.2 }}</td></tr>{% endfor %}</tbody></table>
+  {% elif "q" in request.GET and not error %}
+    <p>Aucun résultat.</p>
+  {% endif %}
+</div>
+{% endblock %}
