@@ -3,7 +3,7 @@ from pathlib import Path
 import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-SECRET_KEY = os.environ.get("SECRET_KEY", "local-development-only-change-me")
+SECRET_KEY = os.environ.get("SECRET_KEY")
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 ALLOWED_HOSTS = [host.strip() for host in os.environ.get("ALLOWED_HOSTS", "127.0.0.1,localhost,.onrender.com").split(",") if host.strip()]
 
@@ -36,6 +36,11 @@ TEMPLATES = [{
     ]},
 }]
 WSGI_APPLICATION = "dekal_lab.wsgi.application"
+if not DEBUG and not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY must be configured in the hosting environment.")
+if not DEBUG and not os.environ.get("DATABASE_URL"):
+    raise RuntimeError("DATABASE_URL must point to the isolated PostgreSQL database.")
+
 DATABASES = {"default": dj_database_url.config(
     default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
     conn_max_age=600,
