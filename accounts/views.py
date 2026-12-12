@@ -45,3 +45,8 @@ def logout_view(request):
         logout(request)
         return redirect("home")
     return redirect("dashboard")
+
+
+@login_required
+def reconnaissance_view(request):
+    return render(request, "accounts/reconnaissance.html")
